@@ -1281,6 +1281,65 @@
         </div>
       </div>
       
+  <!-- ===== КАЛЬКУЛЯТОР ДОХОДА ===== -->
+  <div style="background: var(--dark); color: white; border-radius: 20px; padding: 40px; margin: 40px 0; max-width: 700px;">
+    <h3 style="font-size: 28px; margin-bottom: 8px;">Посчитайте свой доход</h3>
+    <p style="color: var(--text-muted); margin-bottom: 24px;">Сколько добавит цифровое меню</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+      <label style="font-size: 13px; color: var(--text-muted);">
+        Средний чек, ₽
+        <input id="calc-check" type="number" value="800" min="100" max="50000"
+          style="width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: var(--dark-2); color: white; font-size: 16px;">
+      </label>
+      <label style="font-size: 13px; color: var(--text-muted);">
+        Гостей в день
+        <input id="calc-guests" type="number" value="60" min="5" max="2000"
+          style="width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: var(--dark-2); color: white; font-size: 16px;">
+      </label>
+    </div>
+    
+    <div style="margin-bottom: 24px;">
+      <label style="font-size: 13px; color: var(--text-muted);">
+        Рост среднего чека с фото и рекомендациями: <strong id="calc-percent-label" style="color: var(--lime);">10%</strong>
+        <input id="calc-uplift" type="range" min="5" max="25" value="10" step="1"
+          style="width: 100%; margin-top: 8px; accent-color: var(--lime);">
+      </label>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+        По опросам, 66% гостей выбирают блюда с фото. Реальный рост считаем в пилоте.
+      </p>
+    </div>
+    
+    <div style="background: var(--lime); color: var(--dark); border-radius: 12px; padding: 24px; text-align: center;">
+      <div style="font-size: 14px; font-weight: 600;">Дополнительный доход в месяц:</div>
+      <div id="calc-result" style="font-size: 40px; font-weight: 900;">0 ₽</div>
+      <div style="font-size: 13px; opacity: 0.8;">при 30 рабочих днях</div>
+    </div>
+    
+    <p style="font-size: 12px; color: var(--text-muted); margin-top: 16px;">
+      Предварительная оценка. Точный расчёт — по вашему меню в пилоте.
+    </p>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const check = document.getElementById('calc-check');
+      const guests = document.getElementById('calc-guests');
+      const uplift = document.getElementById('calc-uplift');
+      const label = document.getElementById('calc-percent-label');
+      const result = document.getElementById('calc-result');
+
+      function calc() {
+        const extra = Math.round(check.value * guests.value * (uplift.value / 100) * 30);
+        result.textContent = extra.toLocaleString('ru-RU') + ' ₽';
+        label.textContent = uplift.value + '%';
+      }
+
+      [check, guests, uplift].forEach(el => el.addEventListener('input', calc));
+      calc();
+    });
+  </script>
+
       <div class="cta-final">
         <div class="cta-qr">
           <img 
