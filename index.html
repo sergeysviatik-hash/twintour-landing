@@ -1817,5 +1817,96 @@
   });
 </script>
 
+<div class="svr-modal" id="svrMenuVideoModal" role="dialog" aria-modal="true" aria-label="Видео о цифровом меню">
+  <div class="svr-modal-overlay" data-svr-close></div>
+  <div class="svr-modal-box">
+    <button class="svr-modal-close" type="button" aria-label="Закрыть видео" data-svr-close>&times;</button>
+    <div class="svr-modal-frame">
+      <iframe id="svrMenuVideoFrame" title="Видео о цифровом меню СВР" src="" style="border:none"
+              allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
+    </div>
+    <p class="svr-modal-hint">Если видео не стартовало само — нажмите Play в плеере.</p>
+  </div>
+</div>
+<style>
+  .svr-modal{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+             opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+  .svr-modal.open{opacity:1;visibility:visible}
+  .svr-modal-overlay{position:absolute;inset:0;background:rgba(8,12,8,.8);backdrop-filter:blur(3px)}
+  .svr-modal-box{position:relative;width:min(92vw,960px);background:#0e140e;border-radius:18px;padding:14px;
+                 box-shadow:0 24px 80px rgba(0,0,0,.55);transform:translateY(10px) scale(.98);transition:transform .22s ease}
+  .svr-modal.open .svr-modal-box{transform:none}
+  .svr-modal-box.portrait{width:min(92vw,430px)}
+  .svr-modal-close{position:absolute;top:-15px;right:-15px;width:38px;height:38px;border-radius:50%;border:none;
+                   background:#d7f75a;color:#0e140e;font-size:24px;line-height:1;cursor:pointer;z-index:2;
+                   box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .svr-modal-close:hover{transform:scale(1.08)}
+  .svr-modal-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:180px;border-radius:12px;overflow:hidden;background:#000}
+  .svr-modal-frame.portrait{aspect-ratio:9/16;max-height:78vh}
+  .svr-modal-frame iframe{position:absolute;inset:0;width:100%;height:100%}
+  .svr-modal-hint{margin:10px 4px 2px;color:#8aa08a;font-size:12px;text-align:center}
+  @media (max-width:640px){
+    .svr-modal-box{width:100vw;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:56px 10px 10px}
+    .svr-modal-close{top:12px;right:12px}
+    .svr-modal-frame.portrait{aspect-ratio:9/16;max-height:70vh}
+  }
+</style>
+<script>
+(function(){
+  /* ===== НАСТРОЙКИ ===== */
+  var RUTUBE_ID = '6172ce4dce483ba49fc8ab142cb76522';
+  var AUTOPLAY  = true;
+  var PORTRAIT  = false; // true = вертикальная рамка 9:16 (не гарантировано доками, но можно попробовать)
+  var SKIN      = 'd7f75a'; // цвет плеера в фирменном лайме
+  /* ===================== */
+
+  var modal = document.getElementById('svrMenuVideoModal');
+  var box   = modal.querySelector('.svr-modal-box');
+  var frame = document.getElementById('svrMenuVideoFrame');
+  if(PORTRAIT){ box.classList.add('portrait'); frame.parentElement.classList.add('portrait'); }
+
+  function embedUrl(){
+    var q = ['skinColor=' + SKIN];
+    if(AUTOPLAY) q.push('autoplay=true');
+    return 'https://rutube.ru/play/embed/' + RUTUBE_ID + '/?' + q.join('&');
+  }
+  function open(){
+    frame.src = embedUrl();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    modal.classList.remove('open');
+    frame.src = '';
+    document.body.style.overflow = '';
+  }
+
+  /* ищем листок с текстом «Меню», у которого соседи «Контент» и «Персонал» */
+  function findMenuTab(){
+    var leaves = Array.prototype.filter.call(document.querySelectorAll('div,span,button,a'), function(el){
+      return el.children.length === 0 && el.textContent.trim() === 'Меню';
+    });
+    for(var i = 0; i < leaves.length; i++){
+      var p = leaves[i].parentElement;
+      if(!p) continue;
+      var texts = Array.prototype.map.call(p.children, function(c){ return c.textContent.trim(); });
+      if(texts.indexOf('Контент') !== -1 && texts.indexOf('Персонал') !== -1) return leaves[i];
+    }
+    return leaves[0] || null;
+  }
+
+  var tab = findMenuTab();
+  if(tab){
+    tab.style.cursor = 'pointer';
+    tab.title = 'Смотреть видео о меню';
+    tab.addEventListener('click', open);
+  } else {
+    console.warn('[СВР] Вкладка «Меню» не найдена — пришли HTML-фрагмент админ-панели (F12 → выбрать элемент → скопировать outerHTML).');
+  }
+
+  modal.addEventListener('click', function(e){ if(e.target.closest('[data-svr-close]')) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && modal.classList.contains('open')) close(); });
+})();
+</script>
 </body>
 </html>
